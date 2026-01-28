@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>아크로 3금 통합 진단기 v11.1 (Audit Integrated)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; font-size: 16px; }
+        .form-checkbox:checked { background-color: #1e3a8a; border-color: #1e3a8a; }
+        .main-tab.active { background-color: #1e3a8a; color: white; border-color: #1e3a8a; }
+        .sub-tab.active { border-bottom: 4px solid #1e3a8a; color: #1e3a8a; font-weight: bold; }
+        label { font-weight: 600; color: #334155; }
+        .badge-direct { background-color: #1e40af; color: white; }
+        .badge-agent { background-color: #64748b; color: white; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased font-['Noto_Sans_KR']">
+
+    <header class="bg-slate-900 text-white shadow-xl sticky top-0 z-50 border-b border-blue-900">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-blue-50">ACRO INTEGRATED SOLUTION <span class="text-blue-400 text-sm ml-2 font-normal uppercase italic">v11.1 Final</span></h1>
+                <p class="text-slate-400 text-[10px] mt-1 tracking-widest font-medium uppercase">3금(자금·세금·지원금) Audit 필터 완벽 반영</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <div class="lg:col-span-4 space-y-6">
+                <div class="bg-white rounded-3xl shadow-lg border border-slate-200 p-7">
+                    <h2 class="text-lg font-bold text-slate-800 mb-6 border-b pb-3 text-blue-800 italic uppercase">Audit Inputs</h2>
+                    
+                    <form id="diagForm" class="space-y-4" onsubmit="return false;">
+                        <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-100 shadow-sm">
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" id="isPreFounder" class="form-checkbox w-6 h-6 text-indigo-700 rounded" onchange="toggleInputs(this)">
+                                <span class="font-bold text-indigo-900 ml-1">사업자 등록 전 (예비창업자)</span>
+                            </label>
+                        </div>
+
+                        <div id="companyTypeBox">
+                            <label class="block mb-1 text-sm">사업자 형태</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="setCompanyType('individual')" id="btn-individual" class="type-btn py-2 border rounded-lg bg-blue-700 text-white font-bold">개인사업자</button>
+                                <button type="button" onclick="setCompanyType('corporate')" id="btn-corporate" class="type-btn py-2 border rounded-lg bg-white text-slate-600 font-bold">법인사업자</button>
+                            </div>
+                            <input type="hidden" id="companyType" value="individual">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="col-span-2">
+                                <label class="block mb-1 text-sm font-bold">자금 용도 (Audit 추가)</label>
+                                <select id="loanPurpose" class="w-full px-3 py-2 border rounded-lg bg-blue-50 border-blue-200 font-bold text-blue-800">
+                                    <option value="both">운전 + 시설자금 (전체)</option>
+                                    <option value="working">운전자금 (인건비/원부자재 등)</option>
+                                    <option value="facility">시설자금 (사업장/기계 등)</option>
+                                </select>
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block mb-1 text-sm font-bold">업종 구분</label>
+                                <select id="industryType" class="w-full px-3 py-2 border rounded-lg bg-slate-50 border-slate-300">
+                                    <option value="mfg">제조업 (C코드)</option>
+                                    <option value="service_general" selected>도소매 / 숙박 / 서비스</option>
+                                    <option value="knowledge_tech">IT / 지식기반서비스</option>
+                                    <option value="excluded" class="text-red-500">융자 제외 업종</option>
+                                </select>
+                            </div>
+                            <div><label class="block mb-1 text-sm font-bold">상시근로자</label><select id="employeeCount" class="w-full px-3 py-2 border rounded-lg border-slate-300"><option value="0">0명</option><option value="4">5인 미만</option><option value="9">5~9인</option><option value="15">10인 이상</option></select></div>
+                            <div><label class="block mb-1 text-sm font-bold">NCB 점수</label><input type="number" id="creditScore" class="w-full px-3 py-2 border rounded-lg border-slate-300" placeholder="850"></div>
+                            <div><label class="block mb-1 text-sm font-bold">사업개시일</label><input type="date" id="startDate" class="w-full px-3 py-2 border rounded-lg border-slate-300"></div>
+                            <div><label class="block mb-1 text-sm font-bold">대표자 생일</label><input type="date" id="birthDate" class="w-full px-3 py-2 border rounded-lg border-slate-300"></div>
+                        </div>
+
+                        <div class="pt-4 border-t border-dashed grid grid-cols-2 gap-3">
+                            <div><label class="block mb-1 text-xs">연 매출액 (원)</label><input type="number" id="annualSales" class="w-full px-2 py-2 border rounded-lg border-slate-300" placeholder="0"></div>
+                            <div><label class="block mb-1 text-xs font-bold text-blue-800">자산총계 (원)</label><input type="number" id="totalAssets" class="w-full px-2 py-2 border rounded-lg border-blue-200 bg-blue-50" placeholder="0"></div>
+                        </div>
+
+                        <div class="pt-4 space-y-2">
+                            <h3 class="text-[11px] font-bold text-slate-500 mb-2 uppercase tracking-widest italic">Audit & Social Filters</h3>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="flex items-center space-x-1.5 text-[11px] bg-slate-50 p-2 rounded border border-slate-200"><input type="checkbox" id="isTech" class="form-checkbox w-4 h-4"> <span>특허/인증/R&D</span></label>
+                                <label class="flex items-center space-x-1.5 text-[11px] bg-slate-50 p-2 rounded border border-slate-200"><input type="checkbox" id="isRestart" class="form-checkbox w-4 h-4"> <span class="font-bold">과거폐업/재창업</span></label>
+                                <label class="flex items-center space-x-1.5 text-[11px] bg-pink-50 p-2 rounded border border-pink-200"><input type="checkbox" id="isFemale" class="form-checkbox w-4 h-4 text-pink-600"> <span class="font-bold text-pink-700 ml-1">여성기업</span></label>
+                                <label class="flex items-center space-x-1.5 text-[11px] bg-emerald-50 p-2 rounded border border-emerald-200"><input type="checkbox" id="isSocial" class="form-checkbox w-4 h-4 text-emerald-600"> <span class="font-bold text-emerald-700 ml-1">사회적기업/조합</span></label>
+                                <label class="flex items-center space-x-1.5 text-[11px] bg-blue-50 p-2 rounded border border-blue-200"><input type="checkbox" id="isDisabledEnt" class="form-checkbox w-4 h-4"> <span class="font-bold text-blue-800">장애인기업</span></label>
+                                <label class="flex items-center space-x-1.5 text-[11px] bg-indigo-50 p-2 rounded border border-indigo-200"><input type="checkbox" id="isExport" class="form-checkbox w-4 h-4"> <span class="font-bold text-indigo-800">수출실적보유</span></label>
+                                <label class="flex items-center space-x-1.5 text-[11px] bg-red-50 p-2 rounded border border-red-100"><input type="checkbox" id="isMarginal" class="form-checkbox w-4 h-4 text-red-500"> <span class="text-red-700 font-bold">재무주의 기업</span></label>
+                                <label class="flex items-center space-x-1.5 text-[11px] bg-red-100 p-2 rounded border border-red-300 shadow-sm"><input type="checkbox" id="isCapitalImpairment" class="form-checkbox w-4 h-4 text-red-700"> <span class="text-red-900 font-extrabold">🚨 자본잠식</span></label>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="runDiagnosis()" class="w-full bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg hover:bg-blue-800 transition-all mt-4 text-xl active:scale-95 uppercase">Perform Diagnosis</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8 space-y-6">
+                <div class="flex space-x-2 bg-slate-200 p-1.5 rounded-2xl shadow-inner no-print">
+                    <button onclick="switchMainTab('capital')" id="main-tab-capital" class="main-tab flex-1 py-4 text-lg font-extrabold rounded-xl active transition-all border-2 border-transparent">💰 1금. 자금 최적화</button>
+                    <button onclick="switchMainTab('tax')" id="main-tab-tax" class="main-tab flex-1 py-4 text-lg font-extrabold rounded-xl bg-white text-slate-400 transition-all border-2 border-slate-100">⚖️ 2금. 세금 & 인증</button>
+                    <button onclick="switchMainTab('grant')" id="main-tab-grant" class="main-tab flex-1 py-4 text-lg font-extrabold rounded-xl bg-white text-slate-400 transition-all border-2 border-slate-100">🎁 3금. 고용 & 지원금</button>
+                </div>
+
+                <div id="resultArea" class="hidden space-y-6">
+                    <div class="bg-white rounded-3xl shadow-lg p-8 border-l-[12px] border-blue-700">
+                        <h2 class="text-3xl font-extrabold text-slate-900" id="resTitle">정밀 분석 리포트</h2>
+                        <div id="resSummary" class="flex flex-wrap gap-4 mt-4 text-base font-bold text-slate-700"></div>
+                        <div id="warnAdvice" class="hidden mt-6 p-4 bg-red-50 border border-red-200 text-red-800 rounded-xl text-sm font-bold leading-relaxed"></div>
+                    </div>
+
+                    <div id="cont-capital" class="space-y-6">
+                        <div class="flex bg-white/50 p-1 rounded-xl shadow-sm border border-slate-200">
+                            <button onclick="switchSubTab('kosmes')" id="tab-kosmes" class="sub-tab flex-1 py-3 text-base rounded-lg active font-bold transition-all bg-white shadow-sm">중진공 (융자)</button>
+                            <button onclick="switchSubTab('semas')" id="tab-semas" class="sub-tab flex-1 py-3 text-base rounded-lg font-bold">소진공 (융자)</button>
+                            <button onclick="switchSubTab('support')" id="tab-support" class="sub-tab flex-1 py-3 text-base rounded-lg font-bold text-blue-800">지원사업 (보조금)</button>
+                        </div>
+                        <div id="kosmesCont" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                        <div id="semasCont" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                        <div id="supportCont" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    </div>
+
+                    <div id="cont-tax" class="hidden p-20 bg-white rounded-3xl border-4 border-dashed border-slate-200 text-center text-slate-400 font-bold uppercase">Tax & Certification Audit Modules Loading...</div>
+                    <div id="cont-grant" class="hidden p-20 bg-white rounded-3xl border-4 border-dashed border-slate-200 text-center text-slate-400 font-bold uppercase">Grant & Subsidy Database Loading...</div>
+                </div>
+
+                <div id="emptyView" class="bg-white rounded-[3rem] shadow-sm p-40 text-center border-4 border-dashed border-slate-200">
+                    <p class="text-2xl text-slate-400 font-bold opacity-50 uppercase tracking-widest italic">Ready for Audit</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- [MASTER DATABASE] Audit 필드(Purpose, Female, Social) 완벽 반영 ---
+        const MASTER_DB = {
+            KOSMES: [
+                { name: '창업기반지원(일반)', page: 16, desc: '기술·사업성 우수 7년 미만 기업', limit: '60억', rate: '기준-0.3%', purpose: 'both', check: (d,f) => !d.isPreFounder && d.bizYears < 7 && !d.isCapitalImpairment && (f.loanPurpose === 'both' || f.loanPurpose === 'working' || f.loanPurpose === 'facility') },
+                { name: '청년전용창업자금', page: 17, desc: '만 39세 이하 & 3년 미만(예비 포함)', limit: '2억', rate: '2.5% 고정', purpose: 'both', check: d => d.ceoAge <= 39 && (d.isPreFounder || d.bizYears < 3) },
+                { name: '개발기술사업화자금', page: 18, desc: '특허, R&D 성공기술 보유 중소기업', limit: '30억', rate: '기준금리', purpose: 'both', check: d => !d.isPreFounder && d.isTech && !d.isCapitalImpairment },
+                { name: '내수기업수출기업화', page: 19, desc: '수출 10만불 미만 기업 글로벌 진출', limit: '10억', rate: '기준금리', purpose: 'working', check: d => !d.isPreFounder && !d.isExport && !d.isCapitalImpairment }
+            ],
+            SEMAS: [
+                { name: '일반경영안정자금', method: 'Agent', page: 6, desc: '업력 무관 모든 소상공인 경영자금', limit: '7천만', rate: '기준+0.6%', purpose: 'working', check: (d,f) => !d.isPreFounder && d.isMicro && (f.loanPurpose !== 'facility') },
+                { name: '신용취약소상공인자금', method: 'Direct', page: 10, desc: 'NCB 839점 이하 저신용 전용', limit: '3천만', rate: '기준+1.6%', purpose: 'working', check: d => !d.isPreFounder && d.isMicro && d.creditScore <= 839 },
+                { name: '재도전특별자금', method: 'Direct', page: 13, desc: '재창업, 채무조정, 자본잠식 포함 지원', limit: '최대 2억', rate: '기준+1.6%', purpose: 'both', check: d => d.isMicro && (d.isRestart || d.isMarginal || d.isCapitalImpairment) },
+                { name: '여성기업우대지원(예시)', method: 'Agent', page: 6, desc: '여성기업 확인서 보유 소상공인 우대', limit: '7천만', rate: '우대금리', purpose: 'working', check: d => !d.isPreFounder && d.isMicro && d.isFemale },
+                { name: '소공인특화자금', method: 'Variable', page: 18, desc: '제조업 소공인 전용 시설/운전자금', limit: '최대 5억', rate: '기준+0.6%', purpose: 'both', check: d => !d.isPreFounder && d.isMicro && d.industryType === 'mfg' }
+            ],
+            SUPPORT: [
+                { name: '희망리턴패키지', page: 32, desc: '폐업 후 재기 지원 및 재창업 교육', budget: '최대 2천만', check: d => d.isRestart },
+                { name: '사회적기업 창업사관학교', page: 7, desc: '사회적 가치 창출 예비창업자 패키지', budget: '최대 4천만', check: d => d.isPreFounder && d.isSocial }
+            ]
+        };
+
+        // --- ENGINE ---
+        function setCompanyType(type) {
+            document.getElementById('companyType').value = type;
+            document.querySelectorAll('.type-btn').forEach(btn => btn.className = "type-btn py-2 border rounded-lg text-slate-600 font-bold bg-white transition-all");
+            document.getElementById('btn-' + type).className = "type-btn py-2 border rounded-lg bg-blue-700 text-white font-bold shadow-md transition-all";
+        }
+
+        function toggleInputs(cb) {
+            ['startBox', 'empBox', 'companyTypeBox'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) { el.style.opacity = cb.checked ? '0.2' : '1'; el.style.pointerEvents = cb.checked ? 'none' : 'auto'; }
+            });
+        }
+
+        function getAge(d) { if(!d) return 99; const b = new Date(d); if(isNaN(b.getTime())) return 99; const t = new Date(); let a = t.getFullYear() - b.getFullYear(); const m = t.getMonth() - b.getMonth(); if (m < 0 || (m === 0 && t.getDate() < b.getDate())) a--; return a; }
+        function getYears(d) { if(!d) return 0; const b = new Date(d); if(isNaN(b.getTime())) return 0; return (new Date() - b) / (1000 * 60 * 60 * 24 * 365.25); }
+
+        function runDiagnosis() {
+            const isPre = document.getElementById('isPreFounder').checked;
+            const filters = {
+                loanPurpose: document.getElementById('loanPurpose').value
+            };
+            const data = {
+                isPreFounder: isPre,
+                companyType: document.getElementById('companyType').value,
+                industryType: document.getElementById('industryType').value,
+                employeeCount: isPre ? 0 : parseInt(document.getElementById('employeeCount').value),
+                creditScore: parseInt(document.getElementById('creditScore').value) || 0,
+                bizYears: isPre ? 0 : getYears(document.getElementById('startDate').value),
+                ceoAge: getAge(document.getElementById('birthDate').value),
+                annualSales: parseInt(document.getElementById('annualSales').value) || 0,
+                totalAssets: parseInt(document.getElementById('totalAssets').value) || 0,
+                isTech: document.getElementById('isTech').checked,
+                isRestart: document.getElementById('isRestart').checked,
+                isFemale: document.getElementById('isFemale').checked,
+                isSocial: document.getElementById('isSocial').checked,
+                isDisabledEnt: document.getElementById('isDisabledEnt').checked,
+                isExport: document.getElementById('isExport').checked,
+                isMarginal: document.getElementById('isMarginal').checked,
+                isCapitalImpairment: document.getElementById('isCapitalImpairment').checked
+            };
+
+            if (data.industryType === 'excluded') { alert("진단 제외 업종입니다."); return; }
+            data.isMicro = isPre ? true : (['mfg'].includes(data.industryType) ? data.employeeCount < 10 : data.employeeCount < 5);
+
+            document.getElementById('emptyView').classList.add('hidden');
+            document.getElementById('resultArea').classList.remove('hidden');
+            document.getElementById('resSummary').innerHTML = `
+                <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-lg uppercase">${isPre ? '예비창업' : data.companyType}</span>
+                <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-lg font-bold">${data.isMicro ? '소상공인' : '일반중기'}</span>
+                ${data.isFemale ? '<span class="bg-pink-100 text-pink-700 px-3 py-1 rounded-lg font-bold italic">여성기업</span>' : ''}
+            `;
+
+            const warn = document.getElementById('warnAdvice');
+            if (data.isCapitalImpairment) { warn.classList.remove('hidden'); warn.innerText = "🚨 완전 자본잠식 상태: 재기 지원 자금 위주로 검토하십시오."; }
+            else { warn.classList.add('hidden'); }
+
+            render('kosmesCont', MASTER_DB.KOSMES.filter(f => f.check(data, filters)), data, '2026_중진공.pdf', 'K');
+            render('semasCont', MASTER_DB.SEMAS.filter(f => f.check(data, filters)), data, '소진공_2026_정책자금.pdf', 'S');
+            render('supportCont', MASTER_DB.SUPPORT.filter(f => f.check(data, filters)), data, '소진공_2026_통합공고.pdf', 'P');
+
+            switchMainTab('capital');
+            switchSubTab('kosmes');
+        }
+
+        function render(id, funds, data, pdfFile, type) {
+            const cont = document.getElementById(id);
+            if(!cont) return;
+            cont.innerHTML = funds.length ? '' : '<div class="col-span-2 p-16 text-slate-300 text-center font-bold text-lg italic">Audit 결과 조건에 맞는 사업이 없습니다.</div>';
+            
+            funds.forEach(f => {
+                let badge = "";
+                if (type === 'S') {
+                    let finalMethod = f.method;
+                    if (f.method === 'Variable') {
+                        if (f.name === '소공인특화자금') finalMethod = document.getElementById('isInnovation')?.checked ? 'Direct' : 'Agent';
+                    }
+                    const methodKr = finalMethod === 'Direct' ? '직접대출' : '대리대출';
+                    badge = `<span class="${finalMethod === 'Direct' ? 'badge-direct' : 'badge-agent'} text-[10px] px-2 py-0.5 rounded-full ml-2 font-bold">${methodKr}</span>`;
+                }
+
+                cont.innerHTML += `
+                    <div class="bg-white border border-slate-200 rounded-3xl p-6 hover:border-blue-700 shadow-sm transition-all group active:scale-[0.98]">
+                        <h4 class="font-bold text-slate-900 text-lg mb-3 flex items-center group-hover:text-blue-800">${f.name}${badge}</h4>
+                        <p class="text-sm text-slate-500 mb-4 h-10 overflow-hidden leading-relaxed font-medium">${f.desc}</p>
+                        <div class="flex gap-4 border-t pt-4 text-[11px] font-bold">
+                            <div class="flex-1 text-blue-700">한도: ${f.limit}</div>
+                            <div class="flex-1 border-l pl-4 text-slate-700 font-medium italic">Source: p.${f.page}</div>
+                        </div>
+                        <a href="${pdfFile}#page=${f.page}" target="_blank" class="mt-4 block text-center bg-slate-50 border border-slate-100 py-3 rounded-2xl text-[10px] font-bold text-slate-400 hover:bg-blue-800 hover:text-white transition-all shadow-sm uppercase">View Document</a>
+                    </div>`;
+            });
+        }
+
+        function switchMainTab(tab) {
+            ['capital', 'tax', 'grant'].forEach(t => {
+                document.getElementById('cont-' + t).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById('main-tab-' + t);
+                if (t === tab) { btn.classList.add('main-tab', 'active'); btn.classList.remove('bg-white', 'text-slate-400'); } 
+                else { btn.classList.remove('active'); btn.classList.add('bg-white', 'text-slate-400'); }
+            });
+        }
+
+        function switchSubTab(t) {
+            ['kosmes', 'semas', 'support'].forEach(s => {
+                const cont = document.getElementById(s + 'Cont');
+                const btn = document.getElementById('tab-' + s);
+                if(cont) cont.classList.toggle('hidden', s !== t);
+                if(btn) btn.className = s === t ? "sub-tab flex-1 py-3 text-base rounded-lg active font-bold transition-all bg-white shadow-sm" : "sub-tab flex-1 py-3 text-base rounded-lg font-bold text-slate-400";
+            });
+        }
+    </script>
+</body>
+</html>
